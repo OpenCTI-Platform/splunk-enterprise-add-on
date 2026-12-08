@@ -1,5 +1,6 @@
 import requests
 import utils
+from constants import GRAPHQL_TIMEOUT
 from typing import Union
 
 
@@ -60,6 +61,7 @@ class SplunkAppConnectorHelper:
             headers=self.headers,
             verify=self.verify,
             proxies=self.proxies,
+            timeout=GRAPHQL_TIMEOUT,
         )
 
         if r.status_code != 200:

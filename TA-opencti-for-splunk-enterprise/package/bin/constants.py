@@ -11,6 +11,13 @@ REPORTS_KVSTORE_NAME = "opencti_reports"
 MARKINGS_KVSTORE_NAME = "opencti_markings"
 IDENTITIES_KVSTORE_NAME = "opencti_identities"
 
+# Timeouts (seconds) for the calls to OpenCTI, as (connect, read) for requests.
+# Without them a hung connection blocks forever and ingestion stops silently.
+GRAPHQL_TIMEOUT = (10, 30)
+# The read timeout of the stream must stay above the OpenCTI stream heartbeat
+# interval, otherwise a healthy but quiet stream is cut.
+STREAM_TIMEOUT = (10, 60)
+
 
 def resolve_ssl_verify(ca_bundle_path=""):
     """

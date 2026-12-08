@@ -17,6 +17,7 @@ from constants import (
     MARKINGS_KVSTORE_NAME,
     IDENTITIES_KVSTORE_NAME,
     ADDON_NAME,
+    STREAM_TIMEOUT,
 )
 from filigran_sseclient import SSEClient  # type: ignore
 from stix2patterns.v21.pattern import Pattern  # type: ignore
@@ -398,6 +399,7 @@ def stream_events(inputs, event_writer):
                     },
                     verify=ssl_verify,
                     proxies=proxies,
+                    timeout=STREAM_TIMEOUT,
                 )
                 for msg in messages:
                     if msg.event not in ["create", "update", "delete"]:
