@@ -690,6 +690,22 @@
                     "required": false
                 },
                 {
+                    "type": "text",
+                    "label": "False Positive",
+                    "field": "false_positive",
+                    "defaultValue": "",
+                    "help": "Mark the sighting as a false positive: true or false (also yes/no, 1/0), or a token such as $result.is_false_positive$. Leave empty to not set it",
+                    "required": false
+                },
+                {
+                    "type": "text",
+                    "label": "Description",
+                    "field": "description",
+                    "defaultValue": "",
+                    "help": "Description of the sighting, for example an analyst comment, or a token such as $result.analyst_comment$. Replaces the current description of the sighting",
+                    "required": false
+                },
+                {
                     "type": "singleSelect",
                     "label": "TLP",
                     "field": "tlp",

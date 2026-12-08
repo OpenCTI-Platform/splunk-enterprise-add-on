@@ -3,7 +3,7 @@ import json
 from app_connector_helper import SplunkAppConnectorHelper
 from stix_converter import convert_to_sighting
 from constants import CONNECTOR_NAME, CONNECTOR_ID, resolve_ssl_verify
-from utils import get_user_agent, parse_labels
+from utils import get_user_agent, parse_boolean, parse_labels
 from splunktaucclib.alert_actions_base import ModularAlertBase  # type: ignore
 
 
@@ -15,6 +15,13 @@ def create_sighting(helper, event):
     """
     labels = parse_labels(helper.get_param("labels"))
 
+    # an invalid value is skipped, so that the sighting is still created
+    try:
+        false_positive = parse_boolean(helper.get_param("false_positive"))
+    except ValueError as ex:
+        helper.log_warn(f"False Positive parameter ignored: {str(ex)}")
+        false_positive = None
+
     params = {
         "sighting_of_value": helper.get_param("sighting_of_value"),
         "sighting_of_type": helper.get_param("sighting_of_type"),
@@ -22,6 +29,8 @@ def create_sighting(helper, event):
         "where_sighted_type": helper.get_param("where_sighted_type"),
         "labels": labels,
         "tlp": helper.get_param("tlp"),
+        "false_positive": false_positive,
+        "description": helper.get_param("description"),
     }
 
     helper.log_debug(f"Alert params={params}")

@@ -44,6 +44,36 @@ def parse_labels(value):
     return list(dict.fromkeys(label for label in labels if label))
 
 
+TRUE_VALUES = ("true", "yes", "1")
+FALSE_VALUES = ("false", "no", "0")
+
+
+def parse_boolean(value):
+    """
+    Convert a boolean alert parameter, such as False Positive, into a bool.
+
+    Accepts true/false, yes/no and 1/0, case-insensitive, as typed or as
+    rendered from a $result.<field>$ token. Stricter than get_bool_val, which
+    reads any unknown string (such as "no") as True.
+    :param value: raw alert parameter
+    :return: True, False, or None if the parameter is empty
+    :raise ValueError: if the value is not a recognized boolean
+    """
+    if value is None:
+        return None
+    normalized = value.strip().lower()
+    if not normalized:
+        return None
+    if normalized in TRUE_VALUES:
+        return True
+    if normalized in FALSE_VALUES:
+        return False
+    raise ValueError(
+        f"Unrecognized boolean value: {value!r} "
+        f"(expected one of {', '.join(TRUE_VALUES + FALSE_VALUES)})"
+    )
+
+
 @functools.lru_cache(maxsize=None)
 def get_app_version(session_key):
     """
