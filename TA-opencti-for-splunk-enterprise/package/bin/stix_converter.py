@@ -534,6 +534,11 @@ def convert_to_sighting(alert_params, event):
     else:
         raise ValueError(f"Unsupported sighting_of_type: {sighting_of_type}")
 
+    # false positive qualification: only sent when set in the alert (#91)
+    false_positive = alert_params.get("false_positive")
+    if false_positive is not None:
+        custom_properties["x_opencti_negative"] = false_positive
+
     sighting = stix2.Sighting(
         id=generate_sighting_id(
             sighted_id,
@@ -542,7 +547,7 @@ def convert_to_sighting(alert_params, event):
             #event_date,
         ),
         created_by_ref=stix_author.id,
-        description=None,
+        description=(alert_params.get("description") or "").strip() or None,
         sighting_of_ref=sighting_of_ref,
         first_seen=event_date,
         last_seen=event_date,

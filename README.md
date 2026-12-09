@@ -354,7 +354,11 @@ You can create an incident or an incident response case in OpenCTI from a custom
 | `Where Sighted (value)` | Value of the 'System' or 'Organization' that saw the sighting                    | Sighting |
 | `Where Sighted (type)`  | 'System' or 'Organization' that saw the sighting                                 | Sighting |
 | `Labels`                | Labels to apply, separated by commas or line breaks                              | Sighting |
+| `False Positive`        | `true` flags the sighting as a false positive, `false` means it is not (also `yes`/`no`, `1`/`0`); empty to not set it | Sighting |
+| `Description`           | Description of the sighting, for example an analyst comment                     | Sighting |
 | `TLP`                   | Markings to be applied                                                           | Sighting |
+
+The App builds the sighting ID from the sighted observable or indicator and the `Where Sighted` entity, so each new alert for the same pair is sent with the same ID. How OpenCTI handles it (update or duplicate, and whether `False Positive` and `Description` are updated) depends on its deduplication configuration. When `False Positive` holds a value that is not a boolean, it is ignored with a warning in the alert action logs and the sighting is still created. To fill both from the search, use tokens, for example `$result.is_false_positive$` and `$result.analyst_comment$`.
 
 To sight an indicator that already exists in OpenCTI (instead of an observable), select the `Indicator STIX ID` type and pass the STIX ID of the indicator (`indicator--<uuid>`) as value. The sighting then directly references the indicator, so OpenCTI rules such as "Raise incident based on sighting" apply. Indicators imported by the app are stored in the `opencti_indicators` KV Store, for example:
 
