@@ -55,6 +55,7 @@ To create this service account, please refer to [Create a Service Account](https
 |----------------------------|------------------------------------------------------------------|
 | `OpenCTI URL`              | The URL of the OpenCTI platform (A HTTPS connection is required) |
 | `OpenCTI API Key`          | The API Token of the previously created user                     |
+| `Custom CA Bundle Path`    | Optional. Absolute path to a PEM file of CA certificates used to verify the OpenCTI certificate (see [TLS certificate verification](#tls-certificate-verification)) |
 
 ![](./.github/img/addon_settings.png "Add-on settings")
 
@@ -71,6 +72,32 @@ If a proxy configuration is required to connect to OpenCTI platform, you can con
 | `Proxy Port`     | The proxy port                                                              |
 | `Proxy Username` | An optional proxy username                                                  |
 | `Proxy Password` | An optional proxy password                                                  |
+
+### TLS certificate verification
+
+The App always verifies the TLS certificate of the OpenCTI platform. There is no setting in the UI to turn the verification off: Splunk Cloud vetting does not allow an option that disables it.
+
+#### OpenCTI uses a certificate signed by a private or internal CA, or a self-signed certificate (recommended)
+
+Keep the verification enabled and give the App the CA that signed the certificate:
+
+1. Put the CA certificate (or the whole chain, if the server does not send the intermediate certificates) in a PEM file on the Splunk instance that runs the App, for example `/opt/splunk/etc/auth/opencti_ca.pem`. For a self-signed certificate, use the certificate itself.
+2. In the "Configuration" page, "Account" tab, fill `Custom CA Bundle Path` with the absolute path of this file.
+3. Save.
+
+This bundle is used instead of the default system certificate store, so it must contain every CA needed to reach OpenCTI. If the file does not exist, the App logs a warning (`CA bundle path '...' not found, falling back to default certificate store`) and uses the default store: verification stays enabled and the connection fails if OpenCTI's certificate is not trusted by it.
+
+The file must be readable on the instance that runs the input or the alert action. On a distributed deployment, this is the heavy forwarder or the search head, not necessarily the instance where you edit the configuration.
+
+#### Disabling the verification (on-premises only, not recommended)
+
+If you cannot provide the CA, you can turn the verification off by editing the App code. This is possible only on a Splunk Enterprise instance you manage. It is not possible on Splunk Cloud, and an App modified this way would not pass the Splunk Cloud vetting.
+
+1. Open `$SPLUNK_HOME/etc/apps/TA-opencti-for-splunk-enterprise/bin/constants.py`.
+2. Set `VERIFY_SSL = False`.
+3. Save the file and restart Splunk (or disable then enable the input) so that the running inputs load the new value.
+
+A warning (`VERIFY_SSL is set to False - SSL verification is disabled`) is then logged each time. The connection to OpenCTI is no longer protected against interception, so the API key can be exposed. The change is lost when the App is upgraded, and must be made again.
 
 ## OpenCTI Data Inputs Configuration
 
