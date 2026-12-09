@@ -694,7 +694,7 @@
                     "label": "False Positive",
                     "field": "false_positive",
                     "defaultValue": "",
-                    "help": "Mark the sighting as a false positive: true or false (also yes/no, 1/0), or a token such as $result.is_false_positive$. Leave empty to not set it",
+                    "help": "true flags the sighting as a false positive; false means it is not a false positive. Also accepts yes/no and 1/0, or a token such as $result.is_false_positive$. Leave empty to not set it",
                     "required": false
                 },
                 {

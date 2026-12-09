@@ -327,7 +327,7 @@ You can create an incident or an incident response case in OpenCTI from a custom
 | `Where Sighted (value)` | Value of the 'System' or 'Organization' that saw the sighting                    | Sighting |
 | `Where Sighted (type)`  | 'System' or 'Organization' that saw the sighting                                 | Sighting |
 | `Labels`                | Labels to apply, separated by commas or line breaks                              | Sighting |
-| `False Positive`        | Whether the sighting is a false positive: `true`/`false` (also `yes`/`no`, `1`/`0`); empty to not set it | Sighting |
+| `False Positive`        | `true` flags the sighting as a false positive, `false` means it is not (also `yes`/`no`, `1`/`0`); empty to not set it | Sighting |
 | `Description`           | Description of the sighting, for example an analyst comment                     | Sighting |
 | `TLP`                   | Markings to be applied                                                           | Sighting |
 
