@@ -342,8 +342,22 @@ You can create an incident or an incident response case in OpenCTI from a custom
 | `Severity`               | Severity of the incident or incident response case    | Incident & Incident response case | 
 | `Priority`               | Priority of the incident response case                | Incident response case            | 
 | `Labels`                 | Labels to apply, separated by commas or line breaks   | Incident & Incident response case | 
+| `Custom Fields`          | Custom field values, one `field_name=value` per line  | Incident & Incident response case | 
 | `TLP`                    | Markings to be applied                                | Incident & Incident response case | 
 | `Observables extraction` | Method for extracting observables                     | Incident & Incident response case | 
+
+### Custom Fields
+
+Set custom field values defined in OpenCTI for the Incident or Incident response case entity type, one `field_name=value` per line:
+
+```
+customer_name=$result.customer$
+priority_tier=gold
+```
+
+The field name must match a custom field configured in OpenCTI for the target entity type (`Incident` or `Case-Incident`). Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `impacted_systems=web,db`.
+
+An unknown field name, or a value that does not match the field's type or its allowed options, is ignored for that one field: the incident or case is still created with the rest of its fields, and a warning is logged in `$SPLUNK_HOME/var/log/splunk/opencti_create_incident_modalert.log` (or `opencti_create_incident_response_modalert.log`).
 
 7. To create a sighting, complete the form with the following settings:
 

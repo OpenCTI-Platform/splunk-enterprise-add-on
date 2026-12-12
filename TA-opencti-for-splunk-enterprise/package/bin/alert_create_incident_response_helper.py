@@ -2,10 +2,13 @@
 import json
 
 from app_connector_helper import SplunkAppConnectorHelper
+from custom_fields_helper import build_custom_field_stix_properties
 from stix_converter import convert_to_incident_response
 from constants import CONNECTOR_NAME, CONNECTOR_ID, resolve_ssl_verify
 from utils import get_user_agent, parse_labels
 from splunktaucclib.alert_actions_base import ModularAlertBase  # type: ignore
+
+CUSTOM_FIELDS_ENTITY_TYPE = "Case-Incident"
 
 
 def create_incident_response(helper, event):
@@ -15,18 +18,6 @@ def create_incident_response(helper, event):
     :return:
     """
     labels = parse_labels(helper.get_param("labels"))
-
-    params = {
-        "name": helper.get_param("name"),
-        "description": helper.get_param("description"),
-        "type": helper.get_param("type"),
-        "severity": helper.get_param("severity"),
-        "priority": helper.get_param("priority"),
-        "labels": labels,
-        "tlp": helper.get_param("tlp"),
-        "observables_extraction": helper.get_param("observables_extraction")
-    }
-    helper.log_debug("Alert params={}".format(params))
 
     opencti_url = helper.get_global_setting("opencti_url")
     opencti_api_key = helper.get_global_setting("opencti_api_key")
@@ -45,6 +36,39 @@ def create_incident_response(helper, event):
         verify=ssl_verify,
         user_agent=get_user_agent(helper.session_key),
     )
+
+    # custom fields (#93): resolved against OpenCTI's live schema for this
+    # entity type, so the raw text typed in the alert can be coerced to the
+    # type each custom field expects (int, boolean, date, select...)
+    custom_fields_param = helper.get_param("custom_fields")
+    custom_field_properties = {}
+    if custom_fields_param:
+        try:
+            definitions = splunk_app_connector.get_custom_field_definitions(
+                CUSTOM_FIELDS_ENTITY_TYPE
+            )
+        except Exception as ex:
+            helper.log_error(
+                "Unable to fetch OpenCTI custom field definitions, "
+                f"Custom Fields will be ignored for this alert, exception: {str(ex)}"
+            )
+            definitions = []
+        custom_field_properties = build_custom_field_stix_properties(
+            custom_fields_param, definitions, helper.log_warn
+        )
+
+    params = {
+        "name": helper.get_param("name"),
+        "description": helper.get_param("description"),
+        "type": helper.get_param("type"),
+        "severity": helper.get_param("severity"),
+        "priority": helper.get_param("priority"),
+        "labels": labels,
+        "tlp": helper.get_param("tlp"),
+        "observables_extraction": helper.get_param("observables_extraction"),
+        "custom_field_properties": custom_field_properties,
+    }
+    helper.log_debug("Alert params={}".format(params))
 
     # convert to_stix
     try:

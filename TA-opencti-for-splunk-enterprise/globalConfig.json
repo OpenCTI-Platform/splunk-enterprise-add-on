@@ -427,6 +427,14 @@
                     "required": false
                 },
                 {
+                    "type": "textarea",
+                    "label": "Custom Fields",
+                    "field": "custom_fields",
+                    "defaultValue": "",
+                    "required": false,
+                    "help": "One field_name=value per line. Values support Splunk tokens, e.g. $result.x$. For a multi_select custom field, separate values with commas on the same line. The field name must match a custom field defined in OpenCTI for this entity type; an unknown name or a value that doesn't match the field's type is ignored (see the alert action log)."
+                },
+                {
                     "type": "singleSelect",
                     "label": "TLP",
                     "field": "tlp",
@@ -546,6 +554,14 @@
                     "field": "labels",
                     "defaultValue": "",
                     "required": false
+                },
+                {
+                    "type": "textarea",
+                    "label": "Custom Fields",
+                    "field": "custom_fields",
+                    "defaultValue": "",
+                    "required": false,
+                    "help": "One field_name=value per line. Values support Splunk tokens, e.g. $result.x$. For a multi_select custom field, separate values with commas on the same line. The field name must match a custom field defined in OpenCTI for this entity type; an unknown name or a value that doesn't match the field's type is ignored (see the alert action log)."
                 },
                 {
                     "type": "singleSelect",
