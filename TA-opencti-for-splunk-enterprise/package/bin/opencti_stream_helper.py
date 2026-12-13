@@ -507,7 +507,7 @@ def stream_events(inputs, event_writer):
                                     )
 
                                 kv_indicators = kvstore_handles[INDICATORS_KVSTORE_NAME]
-                                key_id = parsed_stix.get("id")
+                                key_id = parsed_stix.get("_key")
 
                                 if key_id and exist_in_kvstore(kv_indicators, key_id):
                                     kv_indicators.delete_by_id(key_id)
