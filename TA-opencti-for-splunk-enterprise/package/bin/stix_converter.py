@@ -542,6 +542,8 @@ def convert_to_sighting(alert_params, event):
     if false_positive is not None:
         custom_properties["x_opencti_negative"] = false_positive
 
+    custom_properties.update(alert_params.get("custom_field_properties") or {})
+
     sighting = stix2.Sighting(
         id=generate_sighting_id(
             sighted_id,

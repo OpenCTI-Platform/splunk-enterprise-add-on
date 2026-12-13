@@ -348,16 +348,18 @@ You can create an incident or an incident response case in OpenCTI from a custom
 
 ### Custom Fields
 
-Set custom field values defined in OpenCTI for the Incident or Incident response case entity type, one `field_name=value` per line:
+> **Enterprise Edition**: creating and attaching custom fields in OpenCTI requires an Enterprise Edition license. Without one (including on a Community Edition instance, or an expired license), no custom field is defined for your entity types, so any value set here is ignored (see [OpenCTI's custom fields documentation](https://docs.opencti.io/latest/administration/custom-fields/)). If OpenCTI cannot be reached at all to look up the custom field definitions, the alert fails instead, since the incident or case would very likely fail to be created anyway.
+
+Set custom field values defined in OpenCTI for the Incident, Incident response case, or Sighting entity type, one `field_name=value` per line:
 
 ```
 x_opencti_cf_customer_name=$result.customer$
 x_opencti_cf_priority_tier=gold
 ```
 
-The field name must match the **Technical Name** of a custom field configured in OpenCTI for the target entity type (`Incident` or `Case-Incident`) — this is the name shown next to the field's label in OpenCTI's custom field configuration, and already includes its `x_opencti_cf_` prefix; do not strip it. Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `x_opencti_cf_impacted_systems=web,db`.
+The field name must match the **Technical Name** of a custom field configured in OpenCTI for the target entity type (`Incident`, `Case-Incident`, or the `Sighting` entity type) — this is the name shown next to the field's label in OpenCTI's custom field configuration, and already includes its `x_opencti_cf_` prefix; do not strip it. Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `x_opencti_cf_impacted_systems=web,db`.
 
-An unknown field name, or a value that does not match the field's type or its allowed options, is ignored for that one field: the incident or case is still created with the rest of its fields, and a warning is logged in `$SPLUNK_HOME/var/log/splunk/opencti_create_incident_modalert.log` (or `opencti_create_incident_response_modalert.log`).
+An unknown field name, or a value that does not match the field's type or its allowed options, is ignored for that one field: the incident, case or sighting is still created with the rest of its fields, and a warning is logged in `$SPLUNK_HOME/var/log/splunk/opencti_create_incident_modalert.log` (or `opencti_create_incident_response_modalert.log`, `opencti_create_sighting_modalert.log`).
 
 7. To create a sighting, complete the form with the following settings:
 
@@ -368,6 +370,7 @@ An unknown field name, or a value that does not match the field's type or its al
 | `Where Sighted (value)` | Value of the 'System' or 'Organization' that saw the sighting                    | Sighting |
 | `Where Sighted (type)`  | 'System' or 'Organization' that saw the sighting                                 | Sighting |
 | `Labels`                | Labels to apply, separated by commas or line breaks                              | Sighting |
+| `Custom Fields`         | Custom field values, one `field_name=value` per line                             | Sighting |
 | `False Positive`        | `true` flags the sighting as a false positive, `false` means it is not (also `yes`/`no`, `1`/`0`); empty to not set it | Sighting |
 | `Description`           | Description of the sighting, for example an analyst comment                     | Sighting |
 | `TLP`                   | Markings to be applied                                                           | Sighting |
