@@ -49,11 +49,14 @@ def create_incident(helper, event):
                 CUSTOM_FIELDS_ENTITY_TYPE
             )
         except Exception as ex:
+            # OpenCTI is unreachable for this call, so creating the incident
+            # is about to fail the same way: abort now instead of logging a
+            # false "unknown custom field" per field below.
             helper.log_error(
-                "Unable to fetch OpenCTI custom field definitions, "
-                f"Custom Fields will be ignored for this alert, exception: {str(ex)}"
+                "Unable to create incident, "
+                f"could not fetch OpenCTI custom field definitions, exception: {str(ex)}"
             )
-            definitions = []
+            return
         custom_field_properties = build_custom_field_stix_properties(
             custom_fields_param, definitions, helper.log_warn
         )
