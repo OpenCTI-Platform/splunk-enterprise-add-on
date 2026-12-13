@@ -158,6 +158,39 @@ class SplunkAppConnectorHelper:
             "vulnerabilities": _names_by_type("Vulnerability"),
         }
 
+    def get_custom_field_definitions(self, entity_type):
+        """
+        Fetch the custom field definitions applicable to an entity type
+        (e.g. "Incident", "Case-Incident"), as configured in OpenCTI.
+
+        Read-only query, available to any user with knowledge access (#93).
+
+        :param entity_type: OpenCTI entity_type, e.g. "Incident"
+        :return: list of dicts (name, label, field_type, aliases,
+            select_options, min_value, max_value)
+        """
+        query = """
+            query CustomFieldDefinitionsForEntityType($entityType: String!) {
+                customFieldDefinitionsForEntityType(entityType: $entityType) {
+                    edges {
+                        node {
+                            name
+                            label
+                            field_type
+                            aliases
+                            select_options
+                            min_value
+                            max_value
+                        }
+                    }
+                }
+            }
+        """
+        data = self.graphql_query(query, {"entityType": entity_type})
+        connection = data.get("customFieldDefinitionsForEntityType") or {}
+        edges = connection.get("edges") or []
+        return [edge["node"] for edge in edges]
+
     def register(self):
         """
         Register the Splunk App as an OpenCTI connector (create or update).

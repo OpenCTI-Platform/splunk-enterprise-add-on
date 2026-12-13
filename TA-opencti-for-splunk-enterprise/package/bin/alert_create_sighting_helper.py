@@ -1,10 +1,13 @@
 # encoding = utf-8
 import json
 from app_connector_helper import SplunkAppConnectorHelper
+from custom_fields_helper import build_custom_field_stix_properties
 from stix_converter import convert_to_sighting
 from constants import CONNECTOR_NAME, CONNECTOR_ID, resolve_ssl_verify
 from utils import get_user_agent, parse_boolean, parse_labels
 from splunktaucclib.alert_actions_base import ModularAlertBase  # type: ignore
+
+CUSTOM_FIELDS_ENTITY_TYPE = "stix-sighting-relationship"
 
 
 def create_sighting(helper, event):
@@ -22,19 +25,6 @@ def create_sighting(helper, event):
         helper.log_warn(f"False Positive parameter ignored: {str(ex)}")
         false_positive = None
 
-    params = {
-        "sighting_of_value": helper.get_param("sighting_of_value"),
-        "sighting_of_type": helper.get_param("sighting_of_type"),
-        "where_sighted_value": helper.get_param("where_sighted_value"),
-        "where_sighted_type": helper.get_param("where_sighted_type"),
-        "labels": labels,
-        "tlp": helper.get_param("tlp"),
-        "false_positive": false_positive,
-        "description": helper.get_param("description"),
-    }
-
-    helper.log_debug(f"Alert params={params}")
-
     opencti_url = helper.get_global_setting("opencti_url")
     opencti_api_key = helper.get_global_setting("opencti_api_key")
     ca_bundle_path = helper.get_global_setting("ca_bundle_path") or ""
@@ -51,6 +41,43 @@ def create_sighting(helper, event):
         verify=ssl_verify,
         user_agent=get_user_agent(helper.session_key),
     )
+
+    # custom fields (#93): resolved against OpenCTI's live schema for this
+    # entity type, so the raw text typed in the alert can be coerced to the
+    # type each custom field expects (int, boolean, date, select...)
+    custom_fields_param = helper.get_param("custom_fields")
+    custom_field_properties = {}
+    if custom_fields_param:
+        try:
+            definitions = splunk_app_connector.get_custom_field_definitions(
+                CUSTOM_FIELDS_ENTITY_TYPE
+            )
+        except Exception as ex:
+            # OpenCTI is unreachable for this call, so creating the sighting
+            # is about to fail the same way: abort now instead of logging a
+            # false "unknown custom field" per field below.
+            helper.log_error(
+                "Unable to create sighting, "
+                f"could not fetch OpenCTI custom field definitions, exception: {str(ex)}"
+            )
+            return
+        custom_field_properties = build_custom_field_stix_properties(
+            custom_fields_param, definitions, helper.log_warn
+        )
+
+    params = {
+        "sighting_of_value": helper.get_param("sighting_of_value"),
+        "sighting_of_type": helper.get_param("sighting_of_type"),
+        "where_sighted_value": helper.get_param("where_sighted_value"),
+        "where_sighted_type": helper.get_param("where_sighted_type"),
+        "labels": labels,
+        "tlp": helper.get_param("tlp"),
+        "false_positive": false_positive,
+        "description": helper.get_param("description"),
+        "custom_field_properties": custom_field_properties,
+    }
+
+    helper.log_debug(f"Alert params={params}")
 
     # convert to_stix
     try:
