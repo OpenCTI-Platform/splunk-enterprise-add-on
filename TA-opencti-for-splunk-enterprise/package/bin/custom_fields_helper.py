@@ -158,8 +158,11 @@ def coerce_custom_field_value(raw_value, definition):
 def build_custom_field_stix_properties(value, definitions, log_warning):
     """
     Parse the Custom Fields alert parameter and build the STIX extension
-    properties (x_opencti_cf_<field_name>) to merge into the entity's
-    custom_properties.
+    properties to merge into the entity's custom_properties.
+
+    OpenCTI's custom field "name" (its technical name, e.g.
+    "x_opencti_cf_score") already is the STIX extension property name, so it
+    is used as-is, not re-prefixed.
 
     A line that does not match "field_name=value", an unknown field name, or
     a value that does not match the field's declared type, is skipped and
@@ -169,7 +172,7 @@ def build_custom_field_stix_properties(value, definitions, log_warning):
     :param definitions: list of CustomFieldDefinition dicts fetched from
         OpenCTI for the target entity type
     :param log_warning: callable(str), e.g. helper.log_warn
-    :return: {"x_opencti_cf_<name>": coerced_value, ...}
+    :return: {definition_name: coerced_value, ...}
     """
     definitions_by_name = index_definitions_by_name(definitions)
     properties = {}
@@ -194,5 +197,5 @@ def build_custom_field_stix_properties(value, definitions, log_warning):
                 f"Custom Fields: ignoring custom field {name!r}, {ex}"
             )
             continue
-        properties[f"x_opencti_cf_{definition['name']}"] = coerced_value
+        properties[definition["name"]] = coerced_value
     return properties

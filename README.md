@@ -351,11 +351,11 @@ You can create an incident or an incident response case in OpenCTI from a custom
 Set custom field values defined in OpenCTI for the Incident or Incident response case entity type, one `field_name=value` per line:
 
 ```
-customer_name=$result.customer$
-priority_tier=gold
+x_opencti_cf_customer_name=$result.customer$
+x_opencti_cf_priority_tier=gold
 ```
 
-The field name must match a custom field configured in OpenCTI for the target entity type (`Incident` or `Case-Incident`). Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `impacted_systems=web,db`.
+The field name must match the **Technical Name** of a custom field configured in OpenCTI for the target entity type (`Incident` or `Case-Incident`) — this is the name shown next to the field's label in OpenCTI's custom field configuration, and already includes its `x_opencti_cf_` prefix; do not strip it. Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `x_opencti_cf_impacted_systems=web,db`.
 
 An unknown field name, or a value that does not match the field's type or its allowed options, is ignored for that one field: the incident or case is still created with the rest of its fields, and a warning is logged in `$SPLUNK_HOME/var/log/splunk/opencti_create_incident_modalert.log` (or `opencti_create_incident_response_modalert.log`).
 

@@ -19,24 +19,34 @@ from custom_fields_helper import (  # noqa: E402
     parse_custom_fields_param,
 )
 
-STRING_DEF = {"name": "customer_name", "field_type": "string", "aliases": []}
+STRING_DEF = {"name": "x_opencti_cf_customer_name", "field_type": "string", "aliases": []}
 SELECT_DEF = {
-    "name": "priority_tier",
+    "name": "x_opencti_cf_priority_tier",
     "field_type": "select",
     "aliases": [],
     "select_options": ["gold", "silver", "bronze"],
 }
 MULTI_SELECT_DEF = {
-    "name": "impacted_systems",
+    "name": "x_opencti_cf_impacted_systems",
     "field_type": "multi_select",
     "aliases": [],
     "select_options": ["web", "db", "api"],
 }
-INTEGER_DEF = {"name": "score", "field_type": "integer", "aliases": [], "min_value": 0, "max_value": 100}
-DECIMAL_DEF = {"name": "confidence", "field_type": "decimal", "aliases": []}
-BOOLEAN_DEF = {"name": "is_vip", "field_type": "boolean", "aliases": []}
-DATE_DEF = {"name": "due_date", "field_type": "date", "aliases": []}
-ALIASED_DEF = {"name": "customer_name", "field_type": "string", "aliases": ["client_name"]}
+INTEGER_DEF = {
+    "name": "x_opencti_cf_score",
+    "field_type": "integer",
+    "aliases": [],
+    "min_value": 0,
+    "max_value": 100,
+}
+DECIMAL_DEF = {"name": "x_opencti_cf_confidence", "field_type": "decimal", "aliases": []}
+BOOLEAN_DEF = {"name": "x_opencti_cf_is_vip", "field_type": "boolean", "aliases": []}
+DATE_DEF = {"name": "x_opencti_cf_due_date", "field_type": "date", "aliases": []}
+ALIASED_DEF = {
+    "name": "x_opencti_cf_customer_name",
+    "field_type": "string",
+    "aliases": ["client_name"],
+}
 
 
 class ParseCustomFieldsParamTest(unittest.TestCase):
@@ -141,8 +151,14 @@ class BuildCustomFieldStixPropertiesTest(unittest.TestCase):
         return build_custom_field_stix_properties(value, definitions, self.warnings.append)
 
     def test_valid_pairs_are_mapped_to_x_opencti_cf_properties(self):
-        properties = self._build("customer_name=Acme Corp\npriority_tier=gold", [STRING_DEF, SELECT_DEF])
-        self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme Corp", "x_opencti_cf_priority_tier": "gold"})
+        properties = self._build(
+            "x_opencti_cf_customer_name=Acme Corp\nx_opencti_cf_priority_tier=gold",
+            [STRING_DEF, SELECT_DEF],
+        )
+        self.assertEqual(
+            properties,
+            {"x_opencti_cf_customer_name": "Acme Corp", "x_opencti_cf_priority_tier": "gold"},
+        )
         self.assertEqual(self.warnings, [])
 
     def test_unknown_field_name_is_skipped_and_logged(self):
@@ -151,12 +167,15 @@ class BuildCustomFieldStixPropertiesTest(unittest.TestCase):
         self.assertEqual(len(self.warnings), 1)
 
     def test_mistyped_value_is_skipped_and_logged_without_failing_other_fields(self):
-        properties = self._build("score=not_a_number\ncustomer_name=Acme", [INTEGER_DEF, STRING_DEF])
+        properties = self._build(
+            "x_opencti_cf_score=not_a_number\nx_opencti_cf_customer_name=Acme",
+            [INTEGER_DEF, STRING_DEF],
+        )
         self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme"})
         self.assertEqual(len(self.warnings), 1)
 
     def test_malformed_line_is_skipped_and_logged(self):
-        properties = self._build("not_a_pair\ncustomer_name=Acme", [STRING_DEF])
+        properties = self._build("not_a_pair\nx_opencti_cf_customer_name=Acme", [STRING_DEF])
         self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme"})
         self.assertEqual(len(self.warnings), 1)
 
