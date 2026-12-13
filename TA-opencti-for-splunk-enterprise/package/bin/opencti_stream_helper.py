@@ -90,8 +90,10 @@ def exist_in_kvstore(kv_store, key_id):
     try:
         kv_store.query_by_id(key_id)
         return True
-    except Exception:
-        return False
+    except client.HTTPError as e:
+        if e.status == 404:
+            return False
+        raise
 
 
 def parse_stix_pattern(stix_pattern):
@@ -112,7 +114,9 @@ def parse_stix_pattern(stix_pattern):
                             "value": data_value.strip("'"),
                         }
     except Exception as e:
-        print(f"[!] STIX pattern parse error: {e} | pattern = {stix_pattern}")
+        logging.getLogger(__name__).warning(
+            f"STIX pattern parse error: {e} | pattern = {stix_pattern}"
+        )
         return None
 
 def enrich_payload(stream_id, input_name, payload, msg_event):
@@ -251,6 +255,7 @@ def enrich_generic_payload(stream_id, input_name, payload, msg_event):
             ]:
                 if attr in ext:
                     payload["_key" if attr == "id" else attr] = ext[attr]
+        del payload["extensions"]
 
     if "external_references" in payload:
         del payload["external_references"]
