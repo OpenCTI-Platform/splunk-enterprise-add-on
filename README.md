@@ -359,7 +359,7 @@ You can create an incident or an incident response case in OpenCTI from a custom
 
 ### Custom Fields
 
-> **Enterprise Edition**: creating and attaching custom fields in OpenCTI requires an Enterprise Edition license. Without one (including on a Community Edition instance, or an expired license), no custom field is defined for your entity types, so any value set here is ignored (see [OpenCTI's custom fields documentation](https://docs.opencti.io/latest/administration/custom-fields/)). If OpenCTI cannot be reached at all to look up the custom field definitions, the alert fails instead, since the incident or case would very likely fail to be created anyway.
+> **Enterprise Edition, OpenCTI 7.261106.0 or later**: creating and attaching custom fields in OpenCTI requires an Enterprise Edition license. On a platform without custom fields, any value set here is ignored with a warning and the object is still created. Without one (including on a Community Edition instance, or an expired license), no custom field is defined for your entity types, so any value set here is ignored (see [OpenCTI's custom fields documentation](https://docs.opencti.io/latest/administration/custom-fields/)). If OpenCTI cannot be reached at all to look up the custom field definitions, the alert fails instead, since the incident or case would very likely fail to be created anyway.
 
 Set custom field values defined in OpenCTI for the Incident, Incident response case, or Sighting entity type, one `field_name=value` per line:
 

@@ -6,9 +6,11 @@ repository root:
     python3 -m venv .venv && .venv/bin/pip install -r TA-opencti-for-splunk-enterprise/package/lib/requirements.txt
     .venv/bin/python -m unittest discover -s tests -v
 """
+import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 APP_BIN = os.path.join(os.path.dirname(__file__), "..", "TA-opencti-for-splunk-enterprise", "package", "bin")
 sys.path.insert(0, os.path.abspath(APP_BIN))
@@ -17,6 +19,7 @@ from custom_fields_helper import (  # noqa: E402
     build_custom_field_stix_properties,
     coerce_custom_field_value,
     parse_custom_fields_param,
+    resolve_custom_field_properties,
 )
 
 STRING_DEF = {"name": "x_opencti_cf_customer_name", "field_type": "string", "aliases": []}
@@ -182,6 +185,55 @@ class BuildCustomFieldStixPropertiesTest(unittest.TestCase):
     def test_lookup_by_alias_resolves_to_the_field_name(self):
         properties = self._build("client_name=Acme", [ALIASED_DEF])
         self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme"})
+
+
+class ResolveCustomFieldPropertiesTest(unittest.TestCase):
+
+    UNKNOWN_QUERY = 'Cannot query field "customFieldDefinitionsForEntityType" on type "Query".'
+
+    def _resolve(self, error=None, definitions=(), value="x_opencti_cf_customer_name=Acme"):
+        self.warnings = []
+        self.calls = 0
+
+        def get_custom_field_definitions(entity_type):
+            self.calls += 1
+            if error:
+                raise error
+            return list(definitions)
+
+        connector = mock.Mock(get_custom_field_definitions=get_custom_field_definitions)
+        return resolve_custom_field_properties(connector, value, "Incident", self.warnings.append)
+
+    def test_definitions_are_applied(self):
+        properties = self._resolve(definitions=[STRING_DEF])
+        self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme"})
+
+    def test_nothing_is_fetched_without_custom_fields(self):
+        self.assertEqual(self._resolve(value=""), {})
+        self.assertEqual(self.calls, 0)
+
+    def test_platform_without_custom_fields_ignores_them(self):
+        # same GraphQL error, as raised for an HTTP 200 and for an HTTP 400 answer
+        body = json.dumps({"errors": [{"message": self.UNKNOWN_QUERY}]}).encode()
+        for error in [
+            Exception(f"OpenCTI GraphQL errors: {[{'message': self.UNKNOWN_QUERY}]}"),
+            Exception(f"OpenCTI GraphQL HTTP 400: {body}"),
+        ]:
+            with self.subTest(error=str(error)):
+                self.assertEqual(self._resolve(error=error), {})
+                self.assertEqual(len(self.warnings), 1)
+                self.assertIn("7.261106.0", self.warnings[0])
+
+    def test_other_errors_are_raised(self):
+        # a resolver error also names the query, in its "path"
+        for error in [
+            ConnectionError("unreachable"),
+            Exception("OpenCTI GraphQL errors: [{'message': 'You are not allowed to do this.', "
+                      "'path': ['customFieldDefinitionsForEntityType']}]"),
+        ]:
+            with self.subTest(error=str(error)):
+                with self.assertRaises(type(error)):
+                    self._resolve(error=error)
 
 
 if __name__ == "__main__":

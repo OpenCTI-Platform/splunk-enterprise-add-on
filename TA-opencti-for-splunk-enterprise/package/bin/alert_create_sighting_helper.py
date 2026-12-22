@@ -1,7 +1,7 @@
 # encoding = utf-8
 import json
 from app_connector_helper import SplunkAppConnectorHelper
-from custom_fields_helper import build_custom_field_stix_properties
+from custom_fields_helper import resolve_custom_field_properties
 from stix_converter import convert_to_sighting
 from constants import CONNECTOR_NAME, CONNECTOR_ID, resolve_ssl_verify
 from utils import get_user_agent, parse_boolean, parse_labels
@@ -45,25 +45,20 @@ def create_sighting(helper, event):
     # custom fields (#93): resolved against OpenCTI's live schema for this
     # entity type, so the raw text typed in the alert can be coerced to the
     # type each custom field expects (int, boolean, date, select...)
-    custom_fields_param = helper.get_param("custom_fields")
-    custom_field_properties = {}
-    if custom_fields_param:
-        try:
-            definitions = splunk_app_connector.get_custom_field_definitions(
-                CUSTOM_FIELDS_ENTITY_TYPE
-            )
-        except Exception as ex:
-            # OpenCTI is unreachable for this call, so creating the sighting
-            # is about to fail the same way: abort now instead of logging a
-            # false "unknown custom field" per field below.
-            helper.log_error(
-                "Unable to create sighting, "
-                f"could not fetch OpenCTI custom field definitions, exception: {str(ex)}"
-            )
-            return
-        custom_field_properties = build_custom_field_stix_properties(
-            custom_fields_param, definitions, helper.log_warn
+    try:
+        custom_field_properties = resolve_custom_field_properties(
+            splunk_app_connector,
+            helper.get_param("custom_fields"),
+            CUSTOM_FIELDS_ENTITY_TYPE,
+            helper.log_warn,
         )
+    except Exception as ex:
+        # creating the object is about to fail the same way: abort now
+        helper.log_error(
+            "Unable to create sighting, "
+            f"could not fetch OpenCTI custom field definitions, exception: {str(ex)}"
+        )
+        return
 
     params = {
         "sighting_of_value": helper.get_param("sighting_of_value"),

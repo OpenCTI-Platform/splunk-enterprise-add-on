@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 from utils import parse_boolean
@@ -5,6 +6,11 @@ from utils import parse_boolean
 # 32-bit signed integer range: OpenCTI's int_value is a GraphQL Int / Elasticsearch integer.
 INT32_MIN = -2147483648
 INT32_MAX = 2147483647
+
+MIN_OPENCTI_VERSION = "7.261106.0"
+# GraphQL validation error of a platform without custom fields. \W* absorbs the
+# quotes and escapes, which differ between an HTTP 200 and an HTTP 400 answer.
+UNKNOWN_QUERY_REGEX = re.compile(r"Cannot query field \W*customFieldDefinitionsForEntityType")
 
 
 def parse_custom_fields_param(value):
@@ -199,3 +205,31 @@ def build_custom_field_stix_properties(value, definitions, log_warning):
             continue
         properties[definition["name"]] = coerced_value
     return properties
+
+
+def resolve_custom_field_properties(connector, value, entity_type, log_warning):
+    """
+    Fetch the custom field definitions of an entity type and build the STIX
+    properties for the Custom Fields alert parameter.
+
+    :param connector: SplunkAppConnectorHelper
+    :param value: raw Custom Fields parameter
+    :param entity_type: OpenCTI entity type, e.g. "Incident"
+    :param log_warning: callable(str), e.g. helper.log_warn
+    :return: STIX custom properties, empty when there is nothing to set or the
+        platform does not support custom fields
+    :raise Exception: when the definitions can't be fetched for another reason
+    """
+    if not value:
+        return {}
+    try:
+        definitions = connector.get_custom_field_definitions(entity_type)
+    except Exception as ex:
+        if not UNKNOWN_QUERY_REGEX.search(str(ex)):
+            raise
+        log_warning(
+            "Custom Fields ignored: they require OpenCTI Enterprise Edition "
+            f"{MIN_OPENCTI_VERSION} or later"
+        )
+        return {}
+    return build_custom_field_stix_properties(value, definitions, log_warning)
