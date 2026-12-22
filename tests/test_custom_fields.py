@@ -187,6 +187,15 @@ class BuildCustomFieldStixPropertiesTest(unittest.TestCase):
         self.assertEqual(properties, {"x_opencti_cf_customer_name": "Acme"})
 
 
+class NonFiniteDecimalTest(unittest.TestCase):
+
+    def test_non_finite_decimal_is_rejected(self):
+        for raw_value in ["nan", "NaN", "inf", "-Infinity"]:
+            with self.subTest(raw_value=raw_value):
+                with self.assertRaisesRegex(ValueError, "not a finite decimal"):
+                    coerce_custom_field_value(raw_value, {"field_type": "decimal"})
+
+
 class ResolveCustomFieldPropertiesTest(unittest.TestCase):
 
     UNKNOWN_QUERY = 'Cannot query field "customFieldDefinitionsForEntityType" on type "Query".'

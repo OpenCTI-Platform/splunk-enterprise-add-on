@@ -1,3 +1,4 @@
+import math
 import re
 from datetime import datetime, timezone
 
@@ -100,9 +101,13 @@ def _coerce_integer(raw_value, definition):
 
 def _coerce_decimal(raw_value):
     try:
-        return float(raw_value)
+        number = float(raw_value)
     except ValueError:
         raise ValueError(f"not a valid decimal: {raw_value!r}")
+    # float() accepts "nan" and "inf", which the JSON bundle cannot hold
+    if not math.isfinite(number):
+        raise ValueError(f"not a finite decimal: {raw_value!r}")
+    return number
 
 
 def _coerce_select(raw_value, definition):
