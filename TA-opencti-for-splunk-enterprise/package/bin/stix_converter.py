@@ -24,6 +24,9 @@ TLP_AMBER_STRICT = stix2.MarkingDefinition(
 )
 
 
+AUTHOR_IDENTITY_CLASSES = ("organization", "system", "individual")
+
+
 def _get_stix_marking_id(value):
     if value == "tlp_clear":
         return stix2.TLP_WHITE
@@ -38,6 +41,28 @@ def _get_stix_marking_id(value):
     raise ValueError(
         f"Invalid TLP value: {value!r} "
         "(expected tlp_clear, tlp_green, tlp_amber, tlp_amber_strict or tlp_red)"
+    )
+
+
+def _build_author(alert_params, event):
+    """
+    Author set in the add-on configuration, else the event host (system)
+    """
+    name = (alert_params.get("author_name") or "").strip()
+    if name:
+        identity_class = alert_params.get("author_type") or "organization"
+        if identity_class not in AUTHOR_IDENTITY_CLASSES:
+            raise ValueError(
+                f"Invalid Author type: {identity_class!r} "
+                f"(expected one of {', '.join(AUTHOR_IDENTITY_CLASSES)})"
+            )
+    else:
+        name = event.get("host", "Splunk")
+        identity_class = "system"
+    return stix2.Identity(
+        id=generate_identity_id(name, identity_class),
+        name=name,
+        identity_class=identity_class
     )
 
 
@@ -304,11 +329,7 @@ def convert_to_incident_response(alert_params, event):
     bundle_objects.append(marking_id)
 
     # manage author
-    stix_author = stix2.Identity(
-        id=generate_identity_id(event.get("host", "Splunk"), "system"),
-        name=event.get("host", "Splunk"),
-        identity_class="system"
-    )
+    stix_author = _build_author(alert_params, event)
     bundle_objects.append(stix_author)
 
     # observables extraction
@@ -375,11 +396,7 @@ def convert_to_incident(alert_params, event):
     bundle_objects.append(marking_id)
 
     # manage author
-    stix_author = stix2.Identity(
-        id=generate_identity_id(event.get("host", "Splunk"), "system"),
-        name=event.get("host", "Splunk"),
-        identity_class="system"
-    )
+    stix_author = _build_author(alert_params, event)
     bundle_objects.append(stix_author)
 
     # observables extraction
@@ -457,11 +474,7 @@ def convert_to_sighting(alert_params, event):
     bundle_objects.append(marking_id)
 
     # manage author
-    stix_author = stix2.Identity(
-        id=generate_identity_id(event.get("host", "Splunk"), "system"),
-        name=event.get("host", "Splunk"),
-        identity_class="system"
-    )
+    stix_author = _build_author(alert_params, event)
     bundle_objects.append(stix_author)
 
     sighting_of_value=alert_params.get("sighting_of_value")
