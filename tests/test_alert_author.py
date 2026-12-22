@@ -57,7 +57,7 @@ class AlertAuthorTest(unittest.TestCase):
 
     def test_configured_author_is_used_for_every_type(self):
         for action in CONVERTERS:
-            for identity_class in ["organization", "system", "securityplatform", "individual"]:
+            for identity_class in ["organization", "system", "individual"]:
                 with self.subTest(action=action, identity_class=identity_class):
                     objects = _convert(action, author_name=" ACME ", author_type=identity_class)
                     _assert_author(self, objects, "ACME", identity_class)
@@ -66,9 +66,11 @@ class AlertAuthorTest(unittest.TestCase):
         objects = _convert("incident", author_name="ACME", author_type=None)
         _assert_author(self, objects, "ACME", "organization")
 
-    def test_unknown_type_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Invalid Author type"):
-            _convert("incident", author_name="ACME", author_type="sector")
+    def test_unsupported_type_is_rejected(self):
+        for identity_class in ["securityplatform", "class"]:
+            with self.subTest(identity_class=identity_class):
+                with self.assertRaisesRegex(ValueError, "Invalid Author type"):
+                    _convert("incident", author_name="ACME", author_type=identity_class)
 
     def test_incident_keeps_host_as_source(self):
         objects = _convert("incident", author_name="ACME")

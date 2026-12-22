@@ -55,56 +55,6 @@
                     ]
                 },
                 {
-                    "name": "alert_actions",
-                    "title": "Alert Actions",
-                    "entity": [
-                        {
-                            "type": "text",
-                            "label": "Default Author Name",
-                            "field": "default_author_name",
-                            "help": "Name of the Author (createdBy) of everything the alert actions send to OpenCTI. Leave empty to use the host field of the event.",
-                            "required": false,
-                            "validators": [
-                                {
-                                    "type": "string",
-                                    "errorMsg": "Max length of text input is 8192",
-                                    "minLength": 0,
-                                    "maxLength": 8192
-                                }
-                            ]
-                        },
-                        {
-                            "type": "singleSelect",
-                            "label": "Default Author Type",
-                            "field": "default_author_type",
-                            "help": "Used only when Default Author Name is set. It must match the type of the identity if it already exists in OpenCTI, otherwise a second identity is created.",
-                            "required": false,
-                            "defaultValue": "organization",
-                            "options": {
-                                "disableSearch": true,
-                                "autoCompleteFields": [
-                                    {
-                                        "value": "organization",
-                                        "label": "Organization"
-                                    },
-                                    {
-                                        "value": "system",
-                                        "label": "System"
-                                    },
-                                    {
-                                        "value": "securityplatform",
-                                        "label": "Security Platform"
-                                    },
-                                    {
-                                        "value": "individual",
-                                        "label": "Individual"
-                                    }
-                                ]
-                            }
-                        }
-                    ]
-                },
-                {
                     "name": "proxy",
                     "title": "Proxy",
                     "entity": [
@@ -205,6 +155,52 @@
                 },
                 {
                     "type": "loggingTab"
+                },
+                {
+                    "name": "alert_actions",
+                    "title": "Alert Actions",
+                    "entity": [
+                        {
+                            "type": "text",
+                            "label": "Default Author Name",
+                            "field": "default_author_name",
+                            "help": "Name of the Author (createdBy) of everything the alert actions send to OpenCTI. Leave empty to use the host field of the event.",
+                            "required": false,
+                            "validators": [
+                                {
+                                    "type": "string",
+                                    "errorMsg": "Max length of text input is 8192",
+                                    "minLength": 0,
+                                    "maxLength": 8192
+                                }
+                            ]
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "Default Author Type",
+                            "field": "default_author_type",
+                            "help": "Used only when Default Author Name is set. It must match the type of the identity if it already exists in OpenCTI, otherwise a second identity is created.",
+                            "required": false,
+                            "defaultValue": "organization",
+                            "options": {
+                                "disableSearch": true,
+                                "autoCompleteFields": [
+                                    {
+                                        "value": "organization",
+                                        "label": "Organization"
+                                    },
+                                    {
+                                        "value": "system",
+                                        "label": "System"
+                                    },
+                                    {
+                                        "value": "individual",
+                                        "label": "Individual"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
                 }
             ],
             "title": "Configuration",

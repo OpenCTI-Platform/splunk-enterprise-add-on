@@ -80,7 +80,7 @@ By default, the Author of everything an alert action sends to OpenCTI is a `Syst
 | Parameter             | Description                                                                 |
 |-----------------------|-----------------------------------------------------------------------------|
 | `Default Author Name` | Optional. Name of the Author. Leave empty to keep the default behaviour     |
-| `Default Author Type` | `Organization` (default), `System`, `Security Platform` or `Individual`. Used only when a name is set |
+| `Default Author Type` | `Organization` (default), `System` or `Individual`. Used only when a name is set |
 
 OpenCTI identifies an identity by its name and type: to reuse an existing identity, select its type. When a name is set, `host` is no longer kept on incident response cases and sightings (incidents still store it as their source).
 

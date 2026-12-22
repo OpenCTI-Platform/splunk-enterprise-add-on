@@ -24,7 +24,7 @@ TLP_AMBER_STRICT = stix2.MarkingDefinition(
 )
 
 
-AUTHOR_IDENTITY_CLASSES = ("organization", "system", "securityplatform", "individual")
+AUTHOR_IDENTITY_CLASSES = ("organization", "system", "individual")
 
 
 def _get_stix_marking_id(value):
