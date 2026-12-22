@@ -3,9 +3,12 @@ import json
 
 from app_connector_helper import SplunkAppConnectorHelper
 from constants import CONNECTOR_ID, CONNECTOR_NAME, resolve_ssl_verify
+from custom_fields_helper import resolve_custom_field_properties
 from stix_converter import convert_to_incident
 from utils import get_user_agent, parse_labels
 from splunktaucclib.alert_actions_base import ModularAlertBase  # type: ignore
+
+CUSTOM_FIELDS_ENTITY_TYPE = "Incident"
 
 
 def create_incident(helper, event):
@@ -17,19 +20,6 @@ def create_incident(helper, event):
     labels = parse_labels(helper.get_param("labels"))
 
     helper.log_info(helper.get_param("observables_extraction"))
-
-    params = {
-        "name": helper.get_param("name"),
-        "description": helper.get_param("description"),
-        "type": helper.get_param("type"),
-        "severity": helper.get_param("severity"),
-        "labels": labels,
-        "tlp": helper.get_param("tlp"),
-        "observables_extraction": helper.get_param("observables_extraction")
-    }
-    params["author_name"] = helper.get_global_setting("default_author_name")
-    params["author_type"] = helper.get_global_setting("default_author_type")
-    helper.log_debug(f"Alert params={params}")
 
     opencti_url = helper.get_global_setting("opencti_url")
     opencti_api_key = helper.get_global_setting("opencti_api_key")
@@ -47,6 +37,38 @@ def create_incident(helper, event):
         verify=ssl_verify,
         user_agent=get_user_agent(helper.session_key),
     )
+
+    # custom fields (#93): resolved against OpenCTI's live schema for this
+    # entity type, so the raw text typed in the alert can be coerced to the
+    # type each custom field expects (int, boolean, date, select...)
+    try:
+        custom_field_properties = resolve_custom_field_properties(
+            splunk_app_connector,
+            helper.get_param("custom_fields"),
+            CUSTOM_FIELDS_ENTITY_TYPE,
+            helper.log_warn,
+        )
+    except Exception as ex:
+        # creating the object is about to fail the same way: abort now
+        helper.log_error(
+            "Unable to create incident, "
+            f"could not fetch OpenCTI custom field definitions, exception: {str(ex)}"
+        )
+        return
+
+    params = {
+        "name": helper.get_param("name"),
+        "description": helper.get_param("description"),
+        "type": helper.get_param("type"),
+        "severity": helper.get_param("severity"),
+        "labels": labels,
+        "tlp": helper.get_param("tlp"),
+        "observables_extraction": helper.get_param("observables_extraction"),
+        "custom_field_properties": custom_field_properties,
+    }
+    params["author_name"] = helper.get_global_setting("default_author_name")
+    params["author_type"] = helper.get_global_setting("default_author_type")
+    helper.log_debug(f"Alert params={params}")
 
     # convert to_stix
     try:

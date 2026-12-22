@@ -365,7 +365,9 @@ def convert_to_incident_response(alert_params, event):
         external_references=[],
         created_by_ref=stix_author.id,
         object_marking_refs=[marking_id],
-        object_refs=observable_ref_ids
+        object_refs=observable_ref_ids,
+        allow_custom=True,
+        custom_properties=alert_params.get("custom_field_properties") or {},
     )
     bundle_objects.append(stix_case_incident)
 
@@ -435,7 +437,8 @@ def convert_to_incident(alert_params, event):
             "source": event.get("host", "Splunk"),
             "severity": alert_params.get("severity"),
             "incident_type": alert_params.get("type"),
-            "first_seen": event_date
+            "first_seen": event_date,
+            **(alert_params.get("custom_field_properties") or {}),
         }
     )
     bundle_objects.append(stix_incident)
@@ -551,6 +554,8 @@ def convert_to_sighting(alert_params, event):
     false_positive = alert_params.get("false_positive")
     if false_positive is not None:
         custom_properties["x_opencti_negative"] = false_positive
+
+    custom_properties.update(alert_params.get("custom_field_properties") or {})
 
     sighting = stix2.Sighting(
         id=generate_sighting_id(

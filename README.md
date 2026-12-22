@@ -353,8 +353,24 @@ You can create an incident or an incident response case in OpenCTI from a custom
 | `Severity`               | Severity of the incident or incident response case    | Incident & Incident response case | 
 | `Priority`               | Priority of the incident response case                | Incident response case            | 
 | `Labels`                 | Labels to apply, separated by commas or line breaks   | Incident & Incident response case | 
+| `Custom Fields`          | Custom field values, one `field_name=value` per line  | Incident & Incident response case | 
 | `TLP`                    | Markings to be applied                                | Incident & Incident response case | 
 | `Observables extraction` | Method for extracting observables                     | Incident & Incident response case | 
+
+### Custom Fields
+
+> **Enterprise Edition, OpenCTI 7.261106.0 or later**: creating and attaching custom fields in OpenCTI requires an Enterprise Edition license. On a platform without custom fields, any value set here is ignored with a warning and the object is still created. Without one (including on a Community Edition instance, or an expired license), no custom field is defined for your entity types, so any value set here is ignored (see [OpenCTI's custom fields documentation](https://docs.opencti.io/latest/administration/custom-fields/)). If OpenCTI cannot be reached at all to look up the custom field definitions, the alert fails instead, since the incident or case would very likely fail to be created anyway.
+
+Set custom field values defined in OpenCTI for the Incident, Incident response case, or Sighting entity type, one `field_name=value` per line:
+
+```
+x_opencti_cf_customer_name=$result.customer$
+x_opencti_cf_priority_tier=gold
+```
+
+The field name must match the **Technical Name** of a custom field configured in OpenCTI for the target entity type (`Incident`, `Case-Incident`, or the `Sighting` entity type) — this is the name shown next to the field's label in OpenCTI's custom field configuration, and already includes its `x_opencti_cf_` prefix; do not strip it. Values support [Splunk tokens](https://docs.splunk.com/Documentation/Splunk/9.2.2/Alert/EmailNotificationTokens#Result_tokens), and are coerced to the type OpenCTI expects for that field (text, number, boolean, date, or a selection among the field's configured options). For a `multi_select` field, separate values with commas on the same line, e.g. `x_opencti_cf_impacted_systems=web,db`.
+
+An unknown field name, or a value that does not match the field's type or its allowed options, is ignored for that one field: the incident, case or sighting is still created with the rest of its fields, and a warning is logged in `$SPLUNK_HOME/var/log/splunk/opencti_create_incident_modalert.log` (or `opencti_create_incident_response_modalert.log`, `opencti_create_sighting_modalert.log`).
 
 7. To create a sighting, complete the form with the following settings:
 
@@ -365,6 +381,7 @@ You can create an incident or an incident response case in OpenCTI from a custom
 | `Where Sighted (value)` | Value of the 'System' or 'Organization' that saw the sighting                    | Sighting |
 | `Where Sighted (type)`  | 'System' or 'Organization' that saw the sighting                                 | Sighting |
 | `Labels`                | Labels to apply, separated by commas or line breaks                              | Sighting |
+| `Custom Fields`         | Custom field values, one `field_name=value` per line                             | Sighting |
 | `False Positive`        | `true` flags the sighting as a false positive, `false` means it is not (also `yes`/`no`, `1`/`0`); empty to not set it | Sighting |
 | `Description`           | Description of the sighting, for example an analyst comment                     | Sighting |
 | `TLP`                   | Markings to be applied                                                           | Sighting |
