@@ -76,7 +76,8 @@ def create_sighting(helper, event):
         "description": helper.get_param("description"),
         "custom_field_properties": custom_field_properties,
     }
-
+    params["author_name"] = helper.get_global_setting("default_author_name")
+    params["author_type"] = helper.get_global_setting("default_author_type")
     helper.log_debug(f"Alert params={params}")
 
     # convert to_stix

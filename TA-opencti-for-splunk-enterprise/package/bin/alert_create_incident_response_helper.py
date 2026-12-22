@@ -71,6 +71,8 @@ def create_incident_response(helper, event):
         "observables_extraction": helper.get_param("observables_extraction"),
         "custom_field_properties": custom_field_properties,
     }
+    params["author_name"] = helper.get_global_setting("default_author_name")
+    params["author_type"] = helper.get_global_setting("default_author_type")
     helper.log_debug("Alert params={}".format(params))
 
     # convert to_stix
