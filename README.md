@@ -73,6 +73,17 @@ If a proxy configuration is required to connect to OpenCTI platform, you can con
 | `Proxy Username` | An optional proxy username                                                  |
 | `Proxy Password` | An optional proxy password                                                  |
 
+### Author of the objects created by the alert actions
+
+By default, the Author of everything an alert action sends to OpenCTI is a `System` identity named after the `host` field of the event (`Splunk` when the event has no such field). To use another Author, fill the "Alert Actions" tab of the "Configuration" page:
+
+| Parameter             | Description                                                                 |
+|-----------------------|-----------------------------------------------------------------------------|
+| `Default Author Name` | Optional. Name of the Author. Leave empty to keep the default behaviour     |
+| `Default Author Type` | `Organization` (default), `System`, `Security Platform` or `Individual`. Used only when a name is set |
+
+OpenCTI identifies an identity by its name and type: to reuse an existing identity, select its type. When a name is set, `host` is no longer kept on incident response cases and sightings (incidents still store it as their source).
+
 ### TLS certificate verification
 
 The App always verifies the TLS certificate of the OpenCTI platform. There is no setting in the UI to turn the verification off: Splunk Cloud vetting does not allow an option that disables it.
